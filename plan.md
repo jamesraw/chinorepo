@@ -26,7 +26,7 @@ optimizar rápido sin pelear con el Ads Manager.
 | Capa | Tecnología | Por qué |
 |------|-----------|---------|
 | Shell de escritorio | **zero-native.dev** (WebView + Zig) | Binarios chicos, multiplataforma (macOS/Linux), acceso nativo a disco y keychain |
-| UI | **React** (frontend `next` del scaffold de zero-native, en modo SPA/estático) | Documentado en el quickstart, ecosistema grande |
+| UI | **React + Vite** (frontend `react` del scaffold de zero-native) | SPA limpia para WebView local, sin overhead de SSR; dev server rápido |
 | Capa nativa | **Zig** | Acceso a filesystem local, almacenamiento seguro de tokens, llamadas HTTP a Meta sin exponer secretos al WebView |
 | API publicitaria | **Meta Marketing API** (Graph API v latest) | Crear/leer campañas, subir creativos, insights |
 | Cerebro de optimización | **Claude API** (`claude-opus-4-8` / `claude-sonnet-4-6`) | Generar recomendaciones y copys |
@@ -46,14 +46,15 @@ optimizar rápido sin pelear con el Ads Manager.
 ## Fase 1 — Scaffolding del proyecto
 
 - [x] 1.1 Instalar prerequisitos: Zig 0.16.0 (brew), Node v24.15.0, npm 11.12.1, CLI `zero-native` 0.3.0 (npm global). ✅ 2026-06-24
-- [ ] 1.2 Generar el proyecto: `zero-native init metaads_optimizer --frontend next`.
-- [ ] 1.3 Verificar arranque: `cd metaads_optimizer && zig build run` abre una ventana nativa.
-- [ ] 1.4 Verificar hot-reload del frontend y rebuild nativo.
-- [ ] 1.5 Definir estructura de carpetas:
-  - `src/native/` — código Zig (API client, storage, filesystem, bridge).
-  - `frontend/` — UI React (páginas, componentes, estado).
-  - `shared/` — tipos/contratos compartidos del bridge.
-- [ ] 1.6 Configurar formateo/lint (zig fmt, eslint/prettier) y commit inicial.
+- [x] 1.2 Generar el proyecto: `zero-native init metaads_optimizer --frontend react` (subcarpeta dentro del workspace). ✅ 2026-06-24
+- [x] 1.3 Verificado el pipeline de build: `zig build` compila el binario nativo (`zig-out/bin/metaads-optimizer`) y `npm run build --prefix frontend` genera `frontend/dist`. Lanzar la ventana con `zig build run` queda para verificación visual del usuario. ✅ 2026-06-24
+- [x] 1.4 Verificado el dev server de Vite (HTTP 200 en `127.0.0.1:5173`, sirve `lang="es-AR"`). Hot-reload con la ventana nativa (`zig build dev`) queda para verificación visual del usuario. ✅ 2026-06-24
+- [x] 1.5 Estructura de carpetas creada (entrypoints Zig en `src/`; dominio en `src/native/`):
+  - `src/native/` — módulos Zig de dominio (API client, storage, filesystem, bridge) — con README.
+  - `frontend/` — UI React + Vite.
+  - `shared/` — tipos/contratos compartidos del bridge — con README.
+  - ✅ 2026-06-24
+- [x] 1.6 Formateo/lint y hygiene: `zig fmt` (limpio), Prettier en frontend (`format`/`format:check`), path de zero-native portable (env → `npm root -g` → fallback), `package-lock.json` versionado, `.gitignore` con `zig-out/`/`.zig-cache/`. ✅ 2026-06-24
 
 **Criterio de salida:** la app abre, muestra una pantalla "Hola" desde React y
 hace un round-trip de prueba al backend Zig.
@@ -187,7 +188,7 @@ sin mezclar datos.
 ## Fase 11 — Empaquetado y distribución
 
 - [ ] 11.1 Build de release con `zig build` (binario optimizado).
-- [ ] 11.2 Empaquetar `.app` para macOS; firmar y notarizar.
+- [ ] 11.2 Empaquetar `.app` para macOS; firmar y notarizar. **Pendiente registrado (review 2026-06-24):** definir un `bundle_id` propio (ej. `com.<dominio>.metaads`) en `app.zon` + `src/main.zig` y centralizarlo, antes de atar Keychain/estado de ventana al id genérico `dev.zero_native.*`.
 - [ ] 11.3 (Después) build para Linux.
 - [ ] 11.4 Autoupdate / versionado.
 - [ ] 11.5 Onboarding de primera vez dentro de la app.
@@ -201,7 +202,9 @@ sin mezclar datos.
 - [ ] 12.1 Tests del bridge Zig↔React y del API client.
 - [ ] 12.2 Pruebas con cuenta sandbox de Meta antes de tocar dinero real.
 - [ ] 12.3 Revisar **políticas de publicidad de Meta** y manejo de `special_ad_categories`.
-- [ ] 12.4 Revisión de seguridad (tokens, secretos, permisos mínimos).
+- [ ] 12.4 Revisión de seguridad (tokens, secretos, permisos mínimos). **Pendientes registrados (review 2026-06-24):**
+  - No permitir el origin de dev `http://127.0.0.1:5173` en builds de release (gatear por modo dev/release vía `build_options` en `src/main.zig`).
+  - Unificar la `SecurityPolicy` (incl. `external_links = deny`) leyéndola del manifest `app.zon`, en vez de duplicar valores hardcodeados en `src/main.zig`.
 - [ ] 12.5 Solicitar **App Review** de Meta para los permisos en producción.
 
 **Criterio de salida:** app estable, segura y conforme a las políticas de Meta.
@@ -223,3 +226,5 @@ sin mezclar datos.
 
 - 2026-06-24 — Plan inicial creado.
 - 2026-06-24 — Confirmado: macOS primero, UI en español argentino (es-AR, voseo), app local single-user para arrancar.
+- 2026-06-24 — Frontend cambiado de `next` a `react` (React + Vite): SPA más simple para un WebView local, sin SSR ni export estático. Proyecto en subcarpeta `metaads_optimizer/`.
+- 2026-06-24 — **Fase 1 completada.** Revisión por dos agentes (adherencia al plan + code review). Fixes aplicados: path de zero-native portable, `package-lock.json` versionado, estructura `src/native/` + `shared/`, UI en es-AR, ventana 1100×720, test real, `zig fmt` + Prettier. Ítems de seguridad/firma diferidos y registrados en Fases 11.2 y 12.4 (no se adelantan fases).
