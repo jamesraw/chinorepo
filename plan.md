@@ -68,8 +68,12 @@ hace un round-trip de prueba al backend Zig.
   `ads_management`, `ads_read`, `business_management`, `pages_read_engagement`.
 - [ ] 2.3 Configurar la pantalla de OAuth y los redirect URIs (loopback local para la app de escritorio).
 - [ ] 2.4 Guardar `APP_ID` y `APP_SECRET` (el secret solo vive en la capa Zig / variables de entorno, nunca en el front).
-- [ ] 2.5 Documentar en `docs/meta-setup.md` el paso a paso para que cualquiera registre su propia app o use la nuestra.
-- [ ] 2.6 Probar manualmente un token de prueba contra `GET /me/adaccounts` con curl.
+- [x] 2.5 Documentado en `metaads_optimizer/docs/meta-setup.md` el paso a paso completo + `.env.example`. ✅ 2026-06-24
+- [ ] 2.6 Probar manualmente un token de prueba contra `GET /me/adaccounts` con curl. **Herramienta lista:** `metaads_optimizer/scripts/test-token.sh` (lee `.env` o `META_ACCESS_TOKEN`). Pendiente: que el usuario corra el script con un token real.
+
+> **Nota:** 2.1–2.4 son trabajo manual del usuario en Meta for Developers
+> (registrar la app, agregar Marketing API, permisos, copiar App ID/Secret al
+> `.env`). Guía: `docs/meta-setup.md`.
 
 **Criterio de salida:** podemos listar las ad accounts de un usuario de prueba
 con un token obtenido a mano.
@@ -227,4 +231,5 @@ sin mezclar datos.
 - 2026-06-24 — Plan inicial creado.
 - 2026-06-24 — Confirmado: macOS primero, UI en español argentino (es-AR, voseo), app local single-user para arrancar.
 - 2026-06-24 — Frontend cambiado de `next` a `react` (React + Vite): SPA más simple para un WebView local, sin SSR ni export estático. Proyecto en subcarpeta `metaads_optimizer/`.
+- 2026-06-24 — **Fase 2 en curso:** creados `docs/meta-setup.md`, `.env.example` y `scripts/test-token.sh`. Pasos 2.1–2.4 y 2.6 dependen de acción manual del usuario en Meta for Developers.
 - 2026-06-24 — **Fase 1 completada.** Revisión por dos agentes (adherencia al plan + code review). Fixes aplicados: path de zero-native portable, `package-lock.json` versionado, estructura `src/native/` + `shared/`, UI en es-AR, ventana 1100×720, test real, `zig fmt` + Prettier. Ítems de seguridad/firma diferidos y registrados en Fases 11.2 y 12.4 (no se adelantan fases).
