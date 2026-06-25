@@ -63,17 +63,15 @@ hace un round-trip de prueba al backend Zig.
 
 ## Fase 2 — Acceso a la Meta Marketing API
 
-- [ ] 2.1 Crear una **app en Meta for Developers** (tipo Business).
-- [ ] 2.2 Agregar el producto **Marketing API** y solicitar permisos:
-  `ads_management`, `ads_read`, `business_management`, `pages_read_engagement`.
-- [ ] 2.3 Configurar la pantalla de OAuth y los redirect URIs (loopback local para la app de escritorio).
-- [ ] 2.4 Guardar `APP_ID` y `APP_SECRET` (el secret solo vive en la capa Zig / variables de entorno, nunca en el front).
+- [x] 2.1 App creada en Meta for Developers (App ID `2177514352825311`). ✅ 2026-06-24
+- [x] 2.2 Marketing API operativa con permisos suficientes (el token lee `/me/adaccounts` y devuelve 5 cuentas). ✅ 2026-06-24
+- [ ] 2.3 Configurar la pantalla de OAuth y los redirect URIs (loopback local). **Pendiente** — se necesita para la Fase 3 (login OAuth).
+- [~] 2.4 `META_APP_ID` cargado en `.env`. **Falta el `META_APP_SECRET`** (requerido para el intercambio de token long-lived en Fase 3.2).
 - [x] 2.5 Documentado en `metaads_optimizer/docs/meta-setup.md` el paso a paso completo + `.env.example`. ✅ 2026-06-24
-- [ ] 2.6 Probar manualmente un token de prueba contra `GET /me/adaccounts` con curl. **Herramienta lista:** `metaads_optimizer/scripts/test-token.sh` (lee `.env` o `META_ACCESS_TOKEN`). Pendiente: que el usuario corra el script con un token real.
+- [x] 2.6 Token probado con `scripts/test-token.sh` contra `GET /me/adaccounts` (Graph API `v23.0`): devuelve 5 cuentas publicitarias. ✅ 2026-06-24
 
-> **Nota:** 2.1–2.4 son trabajo manual del usuario en Meta for Developers
-> (registrar la app, agregar Marketing API, permisos, copiar App ID/Secret al
-> `.env`). Guía: `docs/meta-setup.md`.
+> **Estado Fase 2:** funcional. Falta solo `META_APP_SECRET` y configurar el
+> redirect URI de OAuth (2.3) para habilitar la Fase 3. Guía: `docs/meta-setup.md`.
 
 **Criterio de salida:** podemos listar las ad accounts de un usuario de prueba
 con un token obtenido a mano.
