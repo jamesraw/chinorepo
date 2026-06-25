@@ -80,21 +80,31 @@ con un token obtenido a mano.
 
 ## Fase 3 — Autenticación y almacenamiento seguro
 
-- [ ] 3.1 Implementar el **flujo OAuth** desde la app: abrir navegador del sistema → callback en loopback → intercambiar `code` por token.
-- [ ] 3.2 Intercambiar el short-lived token por uno **long-lived** (60 días) y manejar refresh/expiración.
-- [ ] 3.3 Guardar tokens en el **keychain del sistema** vía Zig (Keychain en macOS), nunca en texto plano.
+> **Decisión 2026-06-24 (MVP):** para no frenar el desarrollo, el MVP usa un
+> **token de acceso manual** cargado en `.env` (`META_ACCESS_TOKEN`). El flujo
+> OAuth completo (que requiere el `META_APP_SECRET`) se difiere hasta tener el
+> secret. Esto desbloquea Fases 4+ ya mismo.
+
+- [x] 3.0 (MVP) **Puente Zig↔React funcionando.** Comando `meta.listAdAccounts`: el handler nativo llama a la Graph API (vía curl sobre un `std.Io.Threaded` propio, para no reentrar el event loop del runtime) y devuelve las cuentas al frontend. Verificado con el servidor de automation: `bridge.dispatch ... response_bytes=1005` (las 5 cuentas), sin errores. UI con botón "Cargar cuentas publicitarias". ✅ 2026-06-24
+- [ ] 3.1 (Diferido) Implementar el **flujo OAuth**: abrir navegador → callback loopback → intercambiar `code` por token. *Requiere App Secret + redirect URI.*
+- [ ] 3.2 (Diferido) Intercambiar short-lived por **long-lived** (60 días) y manejar refresh/expiración. *Requiere App Secret.*
+- [ ] 3.3 Guardar tokens en el **Keychain** del sistema vía Zig, nunca en texto plano. *(MVP arranca con `.env`; migrar a Keychain acá.)*
 - [ ] 3.4 Exponer al front, vía bridge: `login()`, `logout()`, `getAuthStatus()`.
 - [ ] 3.5 Soportar **múltiples cuentas/clientes** (lista de conexiones guardadas).
 - [ ] 3.6 Pantalla de login + selector de cuenta conectada.
 
-**Criterio de salida:** el usuario se loguea desde la UI, el token queda en el
-keychain y al reabrir la app sigue conectado.
+**Criterio de salida (MVP):** la app, con el token en `.env`, habla con Meta vía
+el puente nativo. **Criterio final:** login OAuth desde la UI + token en Keychain.
+
+> **Pendiente de seguridad (registrado):** el MVP pasa el token a `curl` por
+> argumento (visible en `ps`). Mover a header vía stdin o a llamada HTTP nativa
+> antes de release (ver Fase 12.4).
 
 ---
 
 ## Fase 4 — Selección de cuenta y modelo de datos
 
-- [ ] 4.1 Listar ad accounts (`GET /me/adaccounts`) y permitir elegir la activa.
+- [~] 4.1 Listar ad accounts (`GET /me/adaccounts`): **listado funcionando** vía `meta.listAdAccounts` (hecho en 3.0). Falta el selector de cuenta activa.
 - [ ] 4.2 Listar Páginas e Instagram asociados (necesarios para crear anuncios).
 - [ ] 4.3 Definir el modelo de datos local (caché): cuentas, páginas, pixels/datasets, campañas, ad sets, ads.
 - [ ] 4.4 Detectar el **Pixel / Dataset** de la cuenta (clave para optimizar conversiones de ecommerce).
@@ -229,5 +239,6 @@ sin mezclar datos.
 - 2026-06-24 — Plan inicial creado.
 - 2026-06-24 — Confirmado: macOS primero, UI en español argentino (es-AR, voseo), app local single-user para arrancar.
 - 2026-06-24 — Frontend cambiado de `next` a `react` (React + Vite): SPA más simple para un WebView local, sin SSR ni export estático. Proyecto en subcarpeta `metaads_optimizer/`.
+- 2026-06-24 — **Primer comando real del bridge (Fase 3.0 MVP):** `meta.listAdAccounts` end-to-end (React → Zig → Graph API → cuentas). Aprendizaje: ejecutar subprocesos con el `io` del runtime deadlockea por reentrancia; se resuelve con un `std.Io.Threaded` propio. Se agregó `zero://inline` a los origins permitidos del comando para habilitar smoke tests de automation (revisar para release en Fase 12.4).
 - 2026-06-24 — **Fase 2 en curso:** creados `docs/meta-setup.md`, `.env.example` y `scripts/test-token.sh`. Pasos 2.1–2.4 y 2.6 dependen de acción manual del usuario en Meta for Developers.
 - 2026-06-24 — **Fase 1 completada.** Revisión por dos agentes (adherencia al plan + code review). Fixes aplicados: path de zero-native portable, `package-lock.json` versionado, estructura `src/native/` + `shared/`, UI en es-AR, ventana 1100×720, test real, `zig fmt` + Prettier. Ítems de seguridad/firma diferidos y registrados en Fases 11.2 y 12.4 (no se adelantan fases).

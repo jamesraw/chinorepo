@@ -6,7 +6,12 @@
     .icons = .{ "assets/icon.icns" },
     .platforms = .{ "macos", "linux" },
     .permissions = .{},
-    .capabilities = .{ "webview" },
+    .capabilities = .{ "webview", "js_bridge" },
+    .bridge = .{
+        .commands = .{
+            .{ .name = "meta.listAdAccounts", .origins = .{ "zero://app", "http://127.0.0.1:5173" } },
+        },
+    },
     .frontend = .{
         .dist ="frontend/dist",
         .entry = "index.html",

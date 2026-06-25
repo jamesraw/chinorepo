@@ -47,6 +47,36 @@ h1 {
   line-height: 1.6;
 }
 
+button.primary {
+  appearance: none;
+  border: none;
+  border-radius: 12px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+button.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.status {
+  margin: 16px 0 8px;
+  color: #475569;
+}
+
+.accounts {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
 .card {
   display: flex;
   align-items: center;
@@ -56,4 +86,9 @@ h1 {
   border: 1px solid #e2e8f0;
   border-radius: 16px;
   background: #f8fafc;
+}
+
+.card span {
+  color: #64748b;
+  font-size: 0.9rem;
 }
