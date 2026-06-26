@@ -5,8 +5,10 @@ const meta_api = @import("native/meta_api.zig");
 
 pub const panic = std.debug.FullPanic(zero_native.debug.capturePanic);
 
-const bridge_origins = [_][]const u8{ "zero://app", "zero://inline", "http://127.0.0.1:5173" };
+// Origenes permitidos para invocar comandos del bridge.
+const bridge_origins = [_][]const u8{ "zero://app", "http://127.0.0.1:5173" };
 
+// Politica de comandos del bridge (default-deny: solo lo listado se permite).
 const command_policies = [_]zero_native.BridgeCommandPolicy{
     .{ .name = "meta.listAdAccounts", .origins = &bridge_origins },
 };
