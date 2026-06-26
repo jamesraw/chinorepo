@@ -1,11 +1,14 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Build output
 dist/
 build/
 .next/
+
+# Zig build artifacts
+zig-out/
+.zig-cache/
 
 # Environment variables
 .env
